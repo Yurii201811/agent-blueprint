@@ -474,6 +474,12 @@ def _lint_contract_usage(spec: BlueprintSpec) -> list[LintFinding]:
         consumed_state_fields.update(spec.output.schema_def.keys())
     for contract in spec.contracts.nodes.values():
         consumed_state_fields.update(contract.requires)
+    if (
+        spec.policies is not None
+        and spec.policies.escalation.on_low_confidence
+        and spec.policies.escalation.confidence_threshold is not None
+    ):
+        consumed_state_fields.add("confidence")
 
     for node_id, contract in spec.contracts.nodes.items():
         for field_name in contract.produces:
